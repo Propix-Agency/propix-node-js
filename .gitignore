@@ -115,8 +115,10 @@ Dockerfile.dev
 
 reference/
 md/
-Mock_Data/
+data/
 *.txt
+.rar
+.zip
 
 # ==========================================
 # Local Tooling

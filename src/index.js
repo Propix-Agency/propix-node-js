@@ -3,7 +3,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 
 import app from './app.js';
-import connectDatabase from './config/Mongodb_Conx.js';
+import connectDatabase from './config/connectDatabase.js';
 
 // ==========================================
 // Server Configuration
@@ -20,7 +20,7 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65_535) {
 // ==========================================
 
 const bootstrap = async () => {
-  // Connect to MongoDB before starting the server.
+  // Connect to Database before starting the server.
   await connectDatabase();
 
   // Start HTTP Server.
@@ -43,9 +43,9 @@ const bootstrap = async () => {
 
       try {
         await mongoose.disconnect();
-        console.info('MongoDB disconnected successfully.');
+        console.info('Database disconnected successfully.');
       } catch (disconnectError) {
-        console.error('MongoDB disconnection failed:', disconnectError);
+        console.error('Database disconnection failed:', disconnectError);
 
         process.exitCode = 1;
       }

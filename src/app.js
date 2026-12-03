@@ -1,5 +1,6 @@
 import express from 'express';
-import morgan from 'morgan'
+import morgan from 'morgan';
+import router from './routes.js';
 
 const app = express();
 
@@ -28,28 +29,7 @@ app.use(
   }),
 );
 
-// ==========================================
-// Health Check
-// ==========================================
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Propix API is running',
-  });
-});
-
-// ==========================================
-// 404 - Not Found
-// ==========================================
-
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found',
-    path: req.originalUrl,
-  });
-});
+app.use(router);
 
 // ==========================================
 // Global Error Handler
@@ -70,8 +50,6 @@ const errorHandler = (error, _req, res, _next) => {
     message,
   });
 };
-
-
 
 app.use(errorHandler);
 
