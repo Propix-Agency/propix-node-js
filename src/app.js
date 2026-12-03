@@ -1,6 +1,7 @@
 import express from 'express';
 import morgan from 'morgan';
 import router from './routes.js';
+import { errorHandler } from './middlewares/errorHandling/errorHandler.js';
 
 const app = express();
 
@@ -31,26 +32,7 @@ app.use(
 
 app.use(router);
 
-// ==========================================
-// Global Error Handler
-// ==========================================
-
-const errorHandler = (error, _req, res, _next) => {
-  console.error(error);
-
-  const message =
-    process.env.NODE_ENV === 'production'
-      ? 'Internal server error'
-      : error instanceof Error
-        ? error.message
-        : 'Unknown error';
-
-  res.status(500).json({
-    success: false,
-    message,
-  });
-};
-
+// Keep the error handler after all routes and parsers.
 app.use(errorHandler);
 
 export default app;
