@@ -1,9 +1,7 @@
 import { Router } from 'express';
-import geographicRoutes from './modules/geographic/routes/geographic.routes.js';
 
 const router = Router();
 
-router.use("/api/geographic", geographicRoutes);
 
 // ==========================================
 // Health Check
