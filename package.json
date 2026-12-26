@@ -11,9 +11,10 @@
   "scripts": {
     "build": "node --check src/index.js",
     "start": "nodemon src/index.js",
+    "db:indexes": "node src/scripts/initializeIndexes.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "node --test src/tests/geographic.integration.test.js"
+    "test:integration": "vitest run src/modules/models/address/address.integration.test.js"
   },
   "keywords": [
     "propix",

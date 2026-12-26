@@ -1,9 +1,16 @@
-import 'dotenv/config';
+/*
+index.js: مسؤول عن تشغيل التطبيق بعد الاتصال بقاعدة البيانات وتهيئة الصلاحيات.
+*/
 
-import mongoose from 'mongoose';
+import "dotenv/config";
 
-import app from './app.js';
-import connectDatabase from './config/connectDatabase.js';
+import mongoose from "mongoose";
+
+import app from "./app.js";
+import connectDatabase from "./config/connectDatabase.js";
+
+import { performance } from "node:perf_hooks";
+import initializeSystemPermissions from "./config/initializeSystemPermissions.js";
 
 // ==========================================
 // Server Configuration
@@ -12,55 +19,47 @@ import connectDatabase from './config/connectDatabase.js';
 const PORT = Number(process.env.PORT ?? 5000);
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65_535) {
-  throw new Error('Invalid PORT environment variable.');
+  throw new Error("Invalid PORT environment variable.");
 }
+
+const measureStartupStep = async (name, operation) => {
+  const startTime = performance.now();
+
+  try {
+    await operation();
+  } finally {
+    const duration = ((performance.now() - startTime) / 1000).toFixed(2);
+
+    console.info(`[Startup] ${name}: ${duration}s`);
+  }
+};
 
 // ==========================================
 // Application Bootstrap
 // ==========================================
 
 const bootstrap = async () => {
-  // Connect to Database before starting the server.
-  await connectDatabase();
+  // 1. Connect to Database.
+  await measureStartupStep("Database connection", connectDatabase);
 
-  // Start HTTP Server.
+  // 2. Initialize system permissions.
+  await measureStartupStep(
+    "System permissions",
+    initializeSystemPermissions,
+  );
+
+  // 3. Start HTTP Server only after successful initialization.
   const server = app.listen(PORT, () => {
     console.info(`Propix API running on port ${PORT}.`);
   });
+}
 
-  // ==========================================
-  // Graceful Shutdown
-  // ==========================================
-
-  const shutdown = (signal) => {
-    console.info(`${signal} received. Shutting down server...`);
-
-    server.close(async (error) => {
-      if (error) {
-        console.error('HTTP Server shutdown failed:', error);
-        process.exitCode = 1;
-      }
-
-      try {
-        await mongoose.disconnect();
-        console.info('Database disconnected successfully.');
-      } catch (disconnectError) {
-        console.error('Database disconnection failed:', disconnectError);
-
-        process.exitCode = 1;
-      }
-    });
-  };
-
-  process.once('SIGINT', () => shutdown('SIGINT'));
-  process.once('SIGTERM', () => shutdown('SIGTERM'));
-};
 
 // ==========================================
 // Start Application
 // ==========================================
 
 bootstrap().catch((error) => {
-  console.error('Application startup failed:', error);
+  console.error("Application startup failed:", error);
   process.exitCode = 1;
 });
