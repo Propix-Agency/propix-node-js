@@ -143,7 +143,7 @@ const createScenario = async ({
 } = {}) => {
   const user = await createUser();
 
-  let wallet = await getOrCreateWallet({
+  await getOrCreateWallet({
     userId: user._id,
     currency: "USD",
   });
@@ -163,12 +163,13 @@ const createScenario = async ({
   }
 
   // Reload the wallet after funding to get its persisted state.
-  wallet = await Wallet.findOne({
+  const wallet = await Wallet.findOne({
     user: user._id,
     currency: "USD",
   });
 
   const invoice = await createInvoice(user._id, invoiceAmount ?? paymentAmount);
+
   const payment = await Payment.create({
     invoice: invoice._id,
     user: user._id,
@@ -945,3 +946,4 @@ describeIntegration("Refund Service — Database Integration", () => {
     });
   });
 });
+

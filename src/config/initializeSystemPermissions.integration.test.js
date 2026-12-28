@@ -1,14 +1,4 @@
-
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-} from "vitest";
-
-import mongoose from "mongoose";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
   connectTestDatabase,
@@ -69,8 +59,7 @@ describe("System Permissions Initialization Integration", () => {
   it("should not create duplicate permissions on repeated initialization", async () => {
     await initializeSystemPermissions(testPermissions);
 
-    const secondResult =
-      await initializeSystemPermissions(testPermissions);
+    const secondResult = await initializeSystemPermissions(testPermissions);
 
     expect(secondResult.created).toHaveLength(0);
     expect(secondResult.existing).toHaveLength(2);
@@ -96,9 +85,7 @@ describe("System Permissions Initialization Integration", () => {
     const permission = await Permission.findById(original._id);
 
     expect(result.created).toHaveLength(1);
-    expect(result.existing).toContain(
-      testPermissions[0].permission_key,
-    );
+    expect(result.existing).toContain(testPermissions[0].permission_key);
 
     expect(permission.name).toBe("Custom Existing Name");
     expect(permission.is_active).toBe(false);

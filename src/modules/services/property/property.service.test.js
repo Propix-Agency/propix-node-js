@@ -127,7 +127,7 @@ async function createTestProperty(overrides = {}) {
   return track("properties", property);
 }
 
-function expectAppError(error, statusCode, code) {
+function _expectAppError(error, statusCode, code) {
   expect(error).toMatchObject({
     statusCode,
     code,

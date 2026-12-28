@@ -234,7 +234,7 @@ beforeEach(() => {
   setupConversation();
   setupMessage();
 
-  mocks.messageCreate.mockImplementation(async (documents, options) => {
+  mocks.messageCreate.mockImplementation(async (documents, _options) => {
     const [data] = documents;
 
     return [createMessageDocument(data)];

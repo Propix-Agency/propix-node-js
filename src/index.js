@@ -4,8 +4,6 @@ index.js: مسؤول عن تشغيل التطبيق بعد الاتصال بقا
 
 import "dotenv/config";
 
-import mongoose from "mongoose";
-
 import app from "./app.js";
 import connectDatabase from "./config/connectDatabase.js";
 
@@ -43,17 +41,13 @@ const bootstrap = async () => {
   await measureStartupStep("Database connection", connectDatabase);
 
   // 2. Initialize system permissions.
-  await measureStartupStep(
-    "System permissions",
-    initializeSystemPermissions,
-  );
+  await measureStartupStep("System permissions", initializeSystemPermissions);
 
   // 3. Start HTTP Server only after successful initialization.
-  const server = app.listen(PORT, () => {
+  app.listen(PORT, () => {
     console.info(`Propix API running on port ${PORT}.`);
   });
-}
-
+};
 
 // ==========================================
 // Start Application

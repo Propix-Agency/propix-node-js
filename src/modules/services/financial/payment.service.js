@@ -7,11 +7,6 @@ import Transaction from "../../models/financial/transaction.model.js";
 import Subscription from "../../models/subscription/subscription.model.js";
 
 import {
-  PRICING_INTERVALS,
-  PRICING_TARGETS,
-} from "../../models/financial/financial.constants.js";
-
-import {
   SUBSCRIPTION_SOURCES,
   SUBSCRIPTION_STATUSES,
 } from "../../models/subscription/subscription.constants.js";
@@ -21,6 +16,8 @@ import {
   INVOICE_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  PRICING_INTERVALS,
+  PRICING_TARGETS,
   TRANSACTION_SOURCES,
   TRANSACTION_STATUSES,
   TRANSACTION_TYPES,
@@ -319,10 +316,8 @@ const createPaidInvoiceSubscriptions = async ({ invoice, session }) => {
 
     const isScheduled = startsAt > activationTime;
 
-    const {
-      pricing_snapshot: ignoredPricingSnapshot,
-      ...planSnapshotWithoutPricingSnapshot
-    } = planSnapshot;
+    const { pricing_snapshot: _, ...planSnapshotWithoutPricingSnapshot } =
+      planSnapshot;
 
     subscriptionsToCreate.push({
       user_id: invoice.user,

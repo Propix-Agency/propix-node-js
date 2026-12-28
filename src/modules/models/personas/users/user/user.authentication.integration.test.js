@@ -1,7 +1,6 @@
 
 import dns from "node:dns";
 
-import mongoose from "mongoose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import User from "./user.model.js";

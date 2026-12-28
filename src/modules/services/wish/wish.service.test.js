@@ -231,7 +231,7 @@ describe.skipIf(!MONGODB_TEST_URI)("Wish Service Integration", () => {
   let owner;
   let anotherUser;
 
-  let createdWishIds = [];
+  const createdWishIds = [];
 
   // ---------------------------------------------------
   // Database Setup

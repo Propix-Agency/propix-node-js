@@ -407,7 +407,7 @@ describe("RoleAssignment Model", () => {
 
     it("should define the active assignment unique index", () => {
       const index = indexes.find(
-        ([fields, options]) => options.name === "role_assignment_active_unique",
+        ([, options]) => options.name === "role_assignment_active_unique",
       );
 
       expect(index).toBeDefined();
@@ -419,7 +419,7 @@ describe("RoleAssignment Model", () => {
 
     it("should make the active assignment index unique", () => {
       const index = indexes.find(
-        ([fields, options]) => options.name === "role_assignment_active_unique",
+        ([, options]) => options.name === "role_assignment_active_unique",
       );
 
       expect(index[1].unique).toBe(true);
@@ -427,7 +427,7 @@ describe("RoleAssignment Model", () => {
 
     it("should use a partial filter for active assignments only", () => {
       const index = indexes.find(
-        ([fields, options]) => options.name === "role_assignment_active_unique",
+        ([, options]) => options.name === "role_assignment_active_unique",
       );
 
       expect(index[1].partialFilterExpression).toEqual({
@@ -437,7 +437,7 @@ describe("RoleAssignment Model", () => {
 
     it("should define the staff history lookup index", () => {
       const index = indexes.find(
-        ([fields, options]) =>
+        ([, options]) =>
           options.name === "role_assignment_staff_history_lookup",
       );
 
@@ -451,7 +451,7 @@ describe("RoleAssignment Model", () => {
 
     it("should define the role lookup index", () => {
       const index = indexes.find(
-        ([fields, options]) => options.name === "role_assignment_role_lookup",
+        ([, options]) => options.name === "role_assignment_role_lookup",
       );
 
       expect(index).toBeDefined();

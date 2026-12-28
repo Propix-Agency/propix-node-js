@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   RefundMock,
@@ -111,7 +111,6 @@ import {
   executeApprovedRefund,
   initiateAdministrativeRefund,
   rejectRefund,
-  retryFailedRefundExecution,
 } from "./refund.service.js";
 
 const USER_ID = "650000000000000000000001";

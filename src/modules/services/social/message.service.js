@@ -562,7 +562,7 @@ export const markConversationAsRead = async (conversationId, userId) => {
 
       const readAt = new Date();
 
-      let unreadMessagesQuery = Message.find({
+      const unreadMessagesQuery = Message.find({
         conversation: conversation._id,
         sender: { $ne: normalizedUserId },
         deletedAt: null,

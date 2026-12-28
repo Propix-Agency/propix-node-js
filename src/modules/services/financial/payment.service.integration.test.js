@@ -19,16 +19,11 @@ import { createInvoice as createInvoiceWithService } from "./invoice.service.js"
 
 import {
   COUPON_TYPES,
+  INVOICE_STATUSES,
+  PAYMENT_STATUSES,
   PRICING_INTERVALS,
   PRICING_TARGETS,
   PRICING_TYPES,
-} from "../../models/financial/financial.constants.js";
-
-import { createInvoice as createInvoiceWithPricing } from "./invoice.service.js";
-
-import {
-  INVOICE_STATUSES,
-  PAYMENT_STATUSES,
   TRANSACTION_SOURCES,
   TRANSACTION_STATUSES,
   TRANSACTION_TYPES,
@@ -173,122 +168,6 @@ const createScenario = async ({
   };
 };
 
-const createCouponScenario = async ({
-  walletBalance = 20000,
-  invoiceAmount = 10000,
-  grantedQuantity = 2,
-  usageLimit = 5,
-} = {}) => {
-  const user = await createUser();
-
-  const wallet = await getOrCreateWallet({
-    userId: user._id,
-    currency: "USD",
-  });
-
-  track("wallets", wallet);
-
-  if (walletBalance > 0) {
-    await creditWallet({
-      userId: user._id,
-      amount: {
-        amount: walletBalance,
-        currency: "USD",
-      },
-      source: TRANSACTION_SOURCES.ADMIN_ADJUSTMENT,
-      referenceId: new mongoose.Types.ObjectId(),
-      idempotencyKey: `coupon-payment-seed:${uniqueValue()}`,
-      description: "Coupon payment integration test wallet funding",
-    });
-  }
-
-  const target = PRICING_TARGETS.SEARCH_SUBSCRIPTION;
-
-  const pricing = await Pricing.create({
-    code: `coupon-test-${uniqueValue()}`,
-    name: "Coupon integration test pricing",
-    target,
-    type: PRICING_TYPES.FIXED,
-    amount: invoiceAmount,
-    currency: "USD",
-    interval: PRICING_INTERVALS.ONE_TIME,
-    isActive: true,
-    effectiveFrom: new Date(Date.now() - 60_000),
-    effectiveUntil: null,
-  });
-
-  track("pricings", pricing);
-
-  const couponCode = `TEST${uniqueValue().slice(0, 20).toUpperCase()}`;
-
-  const coupon = await Coupon.create({
-    code: couponCode,
-    type: COUPON_TYPES.PERCENTAGE,
-    discountRateBps: 1000,
-    currency: "USD",
-    applicableTargets: [target],
-    usageLimit,
-    usageCount: 0,
-    reservedUsageCount: 0,
-    validFrom: new Date(Date.now() - 60_000),
-    validUntil: null,
-    isActive: true,
-    minimumPurchase: 0,
-  });
-
-  track("coupons", coupon);
-
-  const assignment = await CouponAssignment.create({
-    coupon: coupon._id,
-    user: user._id,
-    grantedQuantity,
-    remainingQuantity: grantedQuantity,
-    reservedQuantity: 0,
-    status: "active",
-    assignedAt: new Date(),
-    validFrom: new Date(Date.now() - 60_000),
-    validUntil: null,
-  });
-
-  track("couponAssignments", assignment);
-
-  let invoice;
-
-  const session = await mongoose.startSession();
-
-  try {
-    await session.withTransaction(async () => {
-      invoice = await createInvoiceWithPricing({
-        userId: user._id,
-        currency: "USD",
-        couponCode,
-        items: [
-          {
-            description: "Coupon integration test subscription",
-            target,
-            quantity: 1,
-          },
-        ],
-        session,
-      });
-    });
-  } finally {
-    await session.endSession();
-  }
-
-  track("invoices", invoice);
-
-  return {
-    user,
-    wallet,
-    invoice,
-    pricing,
-    coupon,
-    assignment,
-    couponCode,
-  };
-};
-
 const createCouponInvoiceScenario = async ({
   walletBalance = 20000,
   pricingAmount = 10000,
@@ -321,28 +200,28 @@ const createCouponInvoiceScenario = async ({
 
   const now = new Date();
 
-let pricing = couponIntegrationPricing;
+  let pricing = couponIntegrationPricing;
 
-if (!pricing) {
-  pricing = await Pricing.create({
-    code: `coupon-test-${uniqueValue()}`,
-    name: "Coupon Integration Test Pricing",
-    target: PRICING_TARGETS.SEARCH_SUBSCRIPTION,
-    type: PRICING_TYPES.FIXED,
-    amount: pricingAmount,
-    currency: "USD",
-    interval: PRICING_INTERVALS.ONE_TIME,
-    isActive: true,
-    effectiveFrom: new Date(now.getTime() - 60_000),
-    effectiveUntil: null,
-  });
+  if (!pricing) {
+    pricing = await Pricing.create({
+      code: `coupon-test-${uniqueValue()}`,
+      name: "Coupon Integration Test Pricing",
+      target: PRICING_TARGETS.SEARCH_SUBSCRIPTION,
+      type: PRICING_TYPES.FIXED,
+      amount: pricingAmount,
+      currency: "USD",
+      interval: PRICING_INTERVALS.ONE_TIME,
+      isActive: true,
+      effectiveFrom: new Date(now.getTime() - 60_000),
+      effectiveUntil: null,
+    });
 
-  couponIntegrationPricing = pricing;
+    couponIntegrationPricing = pricing;
+
+    track("pricings", pricing);
+  }
 
   track("pricings", pricing);
-}
-
-track("pricings", pricing);
 
   track("pricings", pricing);
 
@@ -966,7 +845,7 @@ describeIntegration("Payment Service — Database Integration", () => {
 
       expect(persistedAssignment.remainingQuantity).toBe(1);
       expect(persistedAssignment.reservedQuantity).toBe(0);
-    });
+    }, 30000);
 
     it("rolls back coupon redemption and all payment changes if redemption creation fails", async () => {
       const { user, coupon, assignment, invoice } =

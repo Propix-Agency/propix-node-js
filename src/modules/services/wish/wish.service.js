@@ -315,9 +315,6 @@ async function validateActiveAmenities(amenityIds) {
   });
 
   if (records.length !== amenityIds.length) {
-    const foundIds = new Set(records.map((record) => record._id.toString()));
-
-    const missingIds = amenityIds.filter((id) => !foundIds.has(id));
 
     throw NotFound("One or more selected amenities were not found.");
   }

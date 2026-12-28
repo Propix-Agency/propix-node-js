@@ -10,11 +10,12 @@
   },
   "scripts": {
     "build": "node --check src/index.js",
-    "start": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
     "db:indexes": "node src/scripts/initializeIndexes.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run src/modules/models/address/address.integration.test.js"
+    "test:integration": "vitest run --config vitest.integration.config.js"
   },
   "keywords": [
     "propix",
@@ -25,7 +26,6 @@
     "mongoose",
     "backend",
     "rest-api",
-    "typescript",
     "vitest"
   ],
   "author": {
@@ -44,24 +44,29 @@
   },
   "homepage": "https://github.com/Propix-Agency/propix-node-js#readme",
   "devDependencies": {
-    "@types/express": "^5.0.6",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
-    "tsx": "^4.20.6",
     "vitest": "^4.1.12"
   },
   "dependencies": {
     "argon2": "^0.45.2",
-    "body-parser": "^2.4.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-validator": "^7.3.2",
-    "mongoose": "^9.12.1",
+    "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
-    "node-cron": "^4.6.0"
+    "node-cron": "^4.6.0",
+    "nodemailer": "^11.4.1"
   },
   "overrides": {
     "minimatch": "^11.0.8"
+  },
+  "allowScripts": {
+    "argon2@0.45.2": true
   }
 }

@@ -39,28 +39,26 @@ const createUser = async (label) => {
 
 describe("Message Service Integration", () => {
   beforeAll(async () => {
-    console.log("BEFORE ALL: start");
+
 
     dns.setServers(["1.1.1.1", "8.8.8.8"]);
-    console.log("BEFORE ALL: DNS configured");
 
-    const records = await dns.promises.resolveSrv(
-      "_mongodb._tcp.propix.9hhk5io.mongodb.net",
-    );
 
-    console.log("BEFORE ALL: SRV records resolved:", records.length);
+    await dns.promises.resolveSrv("_mongodb._tcp.propix.9hhk5io.mongodb.net");
+
+
 
     await connectTestDatabase();
-    console.log("BEFORE ALL: database connected");
+
 
     await User.init();
-    console.log("BEFORE ALL: User initialized");
+
 
     await Conversation.init();
-    console.log("BEFORE ALL: Conversation initialized");
+
 
     await Message.init();
-    console.log("BEFORE ALL: Message initialized");
+    
   });
 
   afterAll(async () => {

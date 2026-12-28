@@ -6,8 +6,6 @@ import {
   SUBSCRIPTION_STATUSES,
 } from "../../models/subscription/subscription.constants.js";
 
-import { PRICING_TARGETS } from "../../models/financial/financial.constants.js";
-
 const mocks = vi.hoisted(() => ({
   paymentFindOne: vi.fn(),
   paymentCreate: vi.fn(),
@@ -18,7 +16,6 @@ const mocks = vi.hoisted(() => ({
   redeemCouponForInvoice: vi.fn(),
   subscriptionCreate: vi.fn(),
   subscriptionFind: vi.fn(),
-  subscriptionCreate: vi.fn(),
 }));
 
 vi.mock("../../models/financial/payment.model.js", () => ({
@@ -65,6 +62,7 @@ import {
   INVOICE_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  PRICING_TARGETS,
   TRANSACTION_SOURCES,
 } from "../../models/financial/financial.constants.js";
 
@@ -832,91 +830,91 @@ describe("Payment Service", () => {
       expect(mocks.subscriptionCreate).not.toHaveBeenCalled();
     });
 
-it("should reject commercial purchases when a scheduled lifetime subscription exists", async () => {
-  const planId = createId();
-  const categoryId = createId();
+    it("should reject commercial purchases when a scheduled lifetime subscription exists", async () => {
+      const planId = createId();
+      const categoryId = createId();
 
-  const subscriptionSnapshot = {
-    plan_snapshot: {
-      plan_id: planId,
-      category_id: categoryId,
-      name: {
-        en: "premium-plan",
-        ar: "premium-plan",
-      },
-      description: null,
-      slug: "premium-plan",
-      is_admin_only: false,
-      pricing_snapshot: {
-        pricing_id: createId(),
-        code: "premium_monthly",
-        name: "premium_monthly",
-        target: PRICING_TARGETS.SUBSCRIPTION_PLAN,
-        type: "fixed",
+      const subscriptionSnapshot = {
+        plan_snapshot: {
+          plan_id: planId,
+          category_id: categoryId,
+          name: {
+            en: "premium-plan",
+            ar: "premium-plan",
+          },
+          description: null,
+          slug: "premium-plan",
+          is_admin_only: false,
+          pricing_snapshot: {
+            pricing_id: createId(),
+            code: "premium_monthly",
+            name: "premium_monthly",
+            target: PRICING_TARGETS.SUBSCRIPTION_PLAN,
+            type: "fixed",
+            amount: 5000,
+            currency: "USD",
+            interval: "monthly",
+            duration_days: 30,
+            free_trial_days: 0,
+          },
+        },
+        entitlements_snapshot: [],
+      };
+
+      invoice.items = [
+        {
+          target: PRICING_TARGETS.SUBSCRIPTION_PLAN,
+          referenceId: planId,
+          quantity: 1,
+          subscriptionSnapshot,
+        },
+      ];
+
+      invoice.amountDue = {
         amount: 5000,
         currency: "USD",
-        interval: "monthly",
-        duration_days: 30,
-        free_trial_days: 0,
-      },
-    },
-    entitlements_snapshot: [],
-  };
+      };
 
-  invoice.items = [
-    {
-      target: PRICING_TARGETS.SUBSCRIPTION_PLAN,
-      referenceId: planId,
-      quantity: 1,
-      subscriptionSnapshot,
-    },
-  ];
-
-  invoice.amountDue = {
-    amount: 5000,
-    currency: "USD",
-  };
-
-  updatedInvoice = {
-    ...invoice,
-    status: INVOICE_STATUSES.PAID,
-    amountPaid: {
-      amount: 5000,
-      currency: "USD",
-    },
-    amountDue: {
-      amount: 0,
-      currency: "USD",
-    },
-  };
-
-  mocks.recordInvoicePayment.mockResolvedValue(updatedInvoice);
-
-  mocks.subscriptionFind.mockReturnValue(
-    createQuery([
-      {
-        _id: createId(),
-        user_id: userId,
-        status: SUBSCRIPTION_STATUSES.SCHEDULED,
-        starts_at: new Date("2027-01-01T00:00:00.000Z"),
-        expires_at: null,
-        plan_snapshot: {
-          category_id: createId(),
-          is_admin_only: true,
+      updatedInvoice = {
+        ...invoice,
+        status: INVOICE_STATUSES.PAID,
+        amountPaid: {
+          amount: 5000,
+          currency: "USD",
         },
-      },
-    ]),
-  );
+        amountDue: {
+          amount: 0,
+          currency: "USD",
+        },
+      };
 
-  const input = validInput();
-  input.amount.amount = 5000;
+      mocks.recordInvoicePayment.mockResolvedValue(updatedInvoice);
 
-  await expect(payInvoiceWithWallet(input)).rejects.toMatchObject({
-    code: "SCHEDULED_LIFETIME_SUBSCRIPTION",
-  });
+      mocks.subscriptionFind.mockReturnValue(
+        createQuery([
+          {
+            _id: createId(),
+            user_id: userId,
+            status: SUBSCRIPTION_STATUSES.SCHEDULED,
+            starts_at: new Date("2027-01-01T00:00:00.000Z"),
+            expires_at: null,
+            plan_snapshot: {
+              category_id: createId(),
+              is_admin_only: true,
+            },
+          },
+        ]),
+      );
 
-  expect(mocks.subscriptionCreate).not.toHaveBeenCalled();
-});
+      const input = validInput();
+      input.amount.amount = 5000;
+
+      await expect(payInvoiceWithWallet(input)).rejects.toMatchObject({
+        code: "SCHEDULED_LIFETIME_SUBSCRIPTION",
+      });
+
+      expect(mocks.subscriptionCreate).not.toHaveBeenCalled();
+    });
   });
 
   describe("Invoice Validation", () => {

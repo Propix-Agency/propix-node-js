@@ -1,6 +1,6 @@
 
 import dns from "node:dns";
-import mongoose from "mongoose";
+
 import { randomUUID } from "node:crypto";
 
 import {

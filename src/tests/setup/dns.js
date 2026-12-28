@@ -4,7 +4,7 @@ import dns from "node:dns";
 
 // Load environment variables before test modules are imported.
 // process.env.MONGODB_TEST_URI ??= process.env.Database_URI;
-process.env.MONGODB_TEST_URI ??= process.env.MONGODB_TEST_URI;
+process.env.MONGODB_TEST_URI ??= process.env.Database_URI;
 
 // Configure DNS for MongoDB Atlas.
 dns.setServers(["1.1.1.1", "8.8.8.8"]);

@@ -684,7 +684,8 @@ describe("Wish Model", () => {
 
   describe("Expiration", () => {
     it("should require an expiration date", async () => {
-      const { expires_at, ...wishData } = createPropertyWish();
+      const wishData = createPropertyWish();
+      delete wishData.expires_at;
 
       const wish = new Wish(wishData);
 

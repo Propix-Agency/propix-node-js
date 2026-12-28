@@ -101,7 +101,6 @@ const PLAN_ID = "650000000000000000000002";
 const STAFF_ID = "650000000000000000000003";
 const SUBSCRIPTION_ID = "650000000000000000000004";
 const CATEGORY_ID = "650000000000000000000005";
-const ENTITLEMENT_ID = "650000000000000000000006";
 
 const NOW = new Date("2026-12-26T12:00:00.000Z");
 
@@ -311,7 +310,7 @@ describe("grantLifetimeSubscription", () => {
       },
     });
 
-    
+
 
     expect(session.withTransaction).toHaveBeenCalledOnce();
     expect(session.endSession).toHaveBeenCalledOnce();

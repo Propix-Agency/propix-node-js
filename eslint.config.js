@@ -1,6 +1,6 @@
 import js from "@eslint/js";
-import globals from "globals";
 import prettier from "eslint-config-prettier";
+import globals from "globals";
 
 export default [
   {
@@ -24,7 +24,12 @@ export default [
       },
     },
     rules: {
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-console": [
+        "warn",
+        {
+          allow: ["warn", "error", "info", "log"],
+        },
+      ],
       "no-debugger": "warn",
       "no-duplicate-imports": "error",
       "no-return-await": "error",
@@ -38,7 +43,7 @@ export default [
         },
       ],
       "prefer-const": "error",
-      "eqeqeq": ["error", "always"],
+      eqeqeq: ["error", "always", { null: "ignore" }],
     },
   },
   {

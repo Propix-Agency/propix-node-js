@@ -116,9 +116,9 @@ Dockerfile.dev
 reference/
 md/
 data/
-*.txt
-.rar
-.zip
+txt/
+*.rar
+*.zip
 
 # ==========================================
 # Local Tooling

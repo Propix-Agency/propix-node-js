@@ -1,6 +1,3 @@
-
-import mongoose from "mongoose";
-
 import Review, {
   REVIEW_TARGET_TYPES,
   REVIEW_STATUSES,

@@ -204,7 +204,6 @@ const SUBSCRIPTION_PLAN_ID = "65a000000000000000000006";
 const PRICING_ID = "65a000000000000000000004";
 const COUPON_ID = "65a000000000000000000005";
 
-const DATE = new Date("2026-06-01T00:00:00.000Z");
 
 function createPricing(overrides = {}) {
   return {

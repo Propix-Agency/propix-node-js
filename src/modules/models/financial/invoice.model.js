@@ -219,12 +219,6 @@ const subscriptionEntitlementSnapshotSchema = new Schema(
       required: true,
     },
 
-    aggregation_policy: {
-      type: String,
-      enum: Object.values(ENTITLEMENT_AGGREGATION_POLICIES),
-      required: true,
-    },
-
     unit: {
       type: String,
       trim: true,
