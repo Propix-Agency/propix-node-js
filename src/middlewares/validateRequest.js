@@ -1,4 +1,5 @@
-import { validationResult } from 'express-validator';
+
+import { validationResult } from "express-validator";
 
 export function validateRequest(req, res, next) {
   const result = validationResult(req);
@@ -6,16 +7,17 @@ export function validateRequest(req, res, next) {
   if (!result.isEmpty()) {
     return res.status(422).json({
       success: false,
-      errors: {
-        code: 'VALIDATION_ERROR',
-        message: 'Request validation failed.',
-        details: result.array().map((path, msg, location) => ({
-          field: path,
-          message: msg,
-          location,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Request validation failed.",
+        details: result.array().map((error) => ({
+          field: error.path,
+          message: error.msg,
+          location: error.location,
         })),
       },
     });
   }
-  next();
+
+  return next();
 }
